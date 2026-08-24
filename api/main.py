@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from prometheus_fastapi_instrumentator import Instrumentator
 import pandas as pd
 import mlflow
 import mlflow.sklearn
@@ -9,14 +10,11 @@ import mlflow.sklearn
 # MLflow Configuration
 # --------------------------------------------------
 
-mlflow.set_tracking_uri(
-    "sqlite:///D:/PROJECT/Customer-Churn-MLOps-Agent/notebooks/mlflow.db"
-)
+from pathlib import Path
 
-MODEL_URI = "models:/CustomerChurnModel/1"
+MODEL_PATH = Path(__file__).resolve().parent.parent / "model"
 
-model = mlflow.sklearn.load_model(MODEL_URI)
-
+model = mlflow.sklearn.load_model(str(MODEL_PATH))
 
 # --------------------------------------------------
 # FastAPI App
@@ -27,6 +25,8 @@ app = FastAPI(
     description="API for predicting customer churn using MLflow model",
     version="1.0.0",
 )
+
+Instrumentator().instrument(app).expose(app)
 
 
 # --------------------------------------------------
